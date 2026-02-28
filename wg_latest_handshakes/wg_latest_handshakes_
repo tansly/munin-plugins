@@ -2,6 +2,8 @@
 
 interface=${0##*/wg_latest_handshakes_}
 wg=${wg:-/usr/bin/wg}
+warning=${warning:-180}
+critical=${critical:-360}
 
 if [ "$1" = "config" ]; then
     echo "graph_title ${interface} handshakes"
@@ -10,6 +12,8 @@ if [ "$1" = "config" ]; then
     for peer in ${peers}; do
         peer_label=$(cut -d: -f1 <<< ${peer})
         echo "${peer_label}.label ${peer_label}"
+        echo "${peer_label}.warning ${warning}"
+        echo "${peer_label}.critical ${critical}"
     done
     exit 0;
 fi
