@@ -1,0 +1,29 @@
+#!/bin/sh
+
+interface=${0##*/latest_handshakes_}
+wg=${wg:-/usr/bin/wg}
+
+if [ "$1" = "config" ]; then
+    echo "graph_title ${interface} handshakes"
+    echo "graph_vlabel Seconds since last handshake"
+    echo "graph_category network"
+    for peer in ${peers}; do
+        peer_label=$(cut -d: -f1 <<< ${peer})
+        echo "${peer_label}.label ${peer_label}"
+    done
+    exit 0;
+fi
+
+wg_output=$(${wg} show ${interface} latest-handshakes)
+for peer in ${peers}; do
+    peer_label=$(cut -d: -f1 <<< ${peer})
+    peer_pubkey=$(cut -d: -f2 <<< ${peer})
+    peer_timestamp=$(grep ${peer_pubkey} <<< ${wg_output} | cut -f2)
+    if [ ${peer_timestamp} -eq 0 ]; then
+        echo "${peer_label}.value U"
+    else
+        current_timestamp=$(date +%s)
+        seconds_since_handshake=$((${current_timestamp} - ${peer_timestamp}))
+        echo "${peer_label}.value ${seconds_since_handshake}"
+    fi;
+done
