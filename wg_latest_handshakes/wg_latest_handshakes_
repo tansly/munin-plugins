@@ -14,6 +14,7 @@ if [ "$1" = "config" ]; then
         echo "${peer_label}.label ${peer_label}"
         echo "${peer_label}.warning ${warning}"
         echo "${peer_label}.critical ${critical}"
+        echo "${peer_label}.type GAUGE"
     done
     exit 0;
 fi
