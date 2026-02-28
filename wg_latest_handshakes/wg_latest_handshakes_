@@ -10,7 +10,7 @@ if [ "$1" = "config" ]; then
     echo "graph_vlabel Seconds since last handshake"
     echo "graph_category network"
     for peer in ${peers}; do
-        peer_label=$(cut -d: -f1 <<< ${peer})
+        peer_label=$(echo "${peer}" | cut -d: -f1)
         echo "${peer_label}.label ${peer_label}"
         echo "${peer_label}.warning ${warning}"
         echo "${peer_label}.critical ${critical}"
@@ -19,12 +19,12 @@ if [ "$1" = "config" ]; then
     exit 0;
 fi
 
-wg_output=$(${wg} show ${interface} latest-handshakes)
+wg_output=$(${wg} show "${interface}" latest-handshakes)
 for peer in ${peers}; do
-    peer_label=$(cut -d: -f1 <<< ${peer})
-    peer_pubkey=$(cut -d: -f2 <<< ${peer})
-    peer_timestamp=$(grep ${peer_pubkey} <<< ${wg_output} | cut -f2)
-    if [ ${peer_timestamp} -eq 0 ]; then
+    peer_label=$(echo "${peer}" | cut -d: -f1)
+    peer_pubkey=$(echo "${peer}" | cut -d: -f2)
+    peer_timestamp=$(echo "${wg_output}" | grep "${peer_pubkey}" | cut -f2)
+    if [ -z ${peer_timestamp} ] || [ ${peer_timestamp} -eq 0 ]; then
         echo "${peer_label}.value U"
     else
         current_timestamp=$(date +%s)
