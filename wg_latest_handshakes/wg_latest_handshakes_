@@ -1,6 +1,6 @@
 #!/bin/sh
 
-interface=${0##*/latest_handshakes_}
+interface=${0##*/wg_latest_handshakes_}
 wg=${wg:-/usr/bin/wg}
 
 if [ "$1" = "config" ]; then
